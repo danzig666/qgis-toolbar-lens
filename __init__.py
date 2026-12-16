@@ -1,12 +1,19 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
+from pathlib import Path
+
 from qgis.PyQt.QtCore import Qt, QTimer
-from qgis.PyQt.QtGui import QCursor
+from qgis.PyQt.QtGui import QCursor, QIcon
 from qgis.PyQt.QtWidgets import (QApplication, QDialog, QVBoxLayout, QLabel,
                                  QListWidget, QToolBar, QMenu, QWidget)
 try:
     from qgis.PyQt.QtGui import QAction
 except ImportError:
     from qgis.PyQt.QtWidgets import QAction
+
+if __package__:
+    from .editor import Controller
+else:
+    from editor import Controller
 
 
 def classFactory(iface):
@@ -24,6 +31,17 @@ class Lens:
         self.action = QAction("Identify toolbars…", self.win)
         self.action.triggered.connect(self.open)
         self.iface.addPluginToMenu("Toolbar Lens", self.action)
+        self.manage = QAction(QIcon(str(Path(__file__).with_name("icon.png"))), "Manage toolbar buttons…", self.win)
+        self.separator = QAction(self.manage)
+        self.separator.setSeparator(True)
+        self.edit = QAction("Edit buttons on toolbars", self.manage)
+        self.edit.setCheckable(True)
+        self.edit.setStatusTip("Drag to move buttons, click to hide, Esc to finish")
+        self.restore = QAction("Restore all buttons for 3 minutes", self.manage)
+        self.restore.setCheckable(True)
+        self.iface.addPluginToMenu("Toolbar Lens", self.manage)
+        self.iface.addPluginToMenu("Toolbar Lens", self.restore)
+        self.controller = Controller(self, self.manage)
         self.dialog = QDialog(self.win)
         self.dialog.setWindowTitle("Toolbar Lens")
         self.dialog.resize(320, 420)
@@ -60,7 +78,7 @@ class Lens:
             self.frame.setObjectName("ToolbarLensOutline")
             self.frame.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             self.frame.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-            self.frame.setStyleSheet("QWidget#ToolbarLensOutline {border: 3px solid #ff6500; background-color: rgba(255,154,0,45);}")
+            self.frame.setStyleSheet("QWidget#ToolbarLensOutline {border: 3px solid #ce953e; background-color: rgba(225,181,100,38);}")
         self.frame.setGeometry(bar.rect())
         self.frame.raise_()
         self.frame.show()
@@ -113,6 +131,10 @@ class Lens:
 
     def unload(self):
         self.timer.stop()
+        self.controller.stop()
+        self.iface.removePluginMenu("Toolbar Lens", self.restore)
+        self.iface.removePluginMenu("Toolbar Lens", self.manage)
+        self.manage.deleteLater()
         self.mark(None)
         self.dialog.close()
         self.dialog.deleteLater()
