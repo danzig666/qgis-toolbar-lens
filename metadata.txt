@@ -1,0 +1,17 @@
+[general]
+name=Toolbar Lens
+description=Highlight toolbars from the toolbar menu or identify them by hovering over icons.
+version=1.0.0
+qgisMinimumVersion=3.40
+qgisMaximumVersion=4.99
+supportsQt6=True
+author=Toolbar Lens
+homepage=https://github.com/danzig666/qgis-toolbar-lens
+repository=https://github.com/danzig666/qgis-toolbar-lens
+tracker=https://github.com/danzig666/qgis-toolbar-lens/issues
+email=
+about=Hover a toolbar visibility action to outline its toolbar. Open Plugins > Toolbar Lens > Identify toolbars for two-way identification.
+icon=icon.png
+category=Plugins
+experimental=False
+deprecated=False
